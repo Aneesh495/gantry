@@ -348,9 +348,20 @@ int gantry_sdt_compress(
     if (!timestamps || !values || !out_timestamps || !out_values || !out_count) {
         return GANTRY_ERR_INVALID_ARG;
     }
+    *out_count = 0;
+    if (!isfinite(compression_deviation) || compression_deviation <= 0.0) {
+        return GANTRY_ERR_INVALID_ARG;
+    }
     if (count == 0) {
-        *out_count = 0;
         return GANTRY_OK;
+    }
+
+    /* Reject invalid time series before writing any output points. */
+    for (size_t i = 0; i < count; ++i) {
+        if (!isfinite(timestamps[i]) || !isfinite(values[i]) ||
+            (i > 0 && timestamps[i] <= timestamps[i - 1])) {
+            return GANTRY_ERR_INVALID_ARG;
+        }
     }
 
     size_t out_idx = 0;

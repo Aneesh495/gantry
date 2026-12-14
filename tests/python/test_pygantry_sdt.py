@@ -9,10 +9,26 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "bindings" / "python"))
 
-from pygantry import SDTCompressor
+from pygantry import GantryEngineError, SDTCompressor
 
 
 class TestSDTCompression(unittest.TestCase):
+
+    def test_bad_deviation_is_rejected(self):
+        for value in (float("nan"), float("inf"), 0.0):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                SDTCompressor(deviation=value)
+
+    def test_invalid_samples_are_rejected(self):
+        compressor = SDTCompressor()
+        for timestamps, values in (
+            ([0.0, 0.0, 1.0], [1.0, 2.0, 3.0]),
+            ([0.0, 2.0, 1.0], [1.0, 2.0, 3.0]),
+            ([float("inf")], [1.0]),
+            ([0.0], [float("nan")]),
+        ):
+            with self.subTest(timestamps=timestamps, values=values), self.assertRaises(GantryEngineError):
+                compressor.compress(timestamps, values)
 
     def test_sdt_flat_signal(self):
         compressor = SDTCompressor(deviation=0.5)
