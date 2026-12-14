@@ -6,6 +6,7 @@ Copyright (C) 2026 Aneesh Krishna. All rights reserved.
 """
 
 import ctypes
+import math
 from typing import List, Tuple
 from ._native import get_lib
 from .core import GantryEngineError
@@ -19,8 +20,8 @@ class SDTCompressor:
     """
 
     def __init__(self, deviation: float = 0.1):
-        if deviation <= 0.0:
-            raise ValueError("compression_deviation must be positive")
+        if not math.isfinite(deviation) or deviation <= 0.0:
+            raise ValueError("compression_deviation must be finite and positive")
         self.deviation = float(deviation)
         self._lib = get_lib()
 
@@ -29,7 +30,8 @@ class SDTCompressor:
     ) -> Tuple[List[float], List[float]]:
         """
         Compresses time-series vectors using the native SDT C kernel.
-        Returns (compressed_timestamps, compressed_values).
+        Returns (compressed_timestamps, compressed_values). Timestamps must
+        be strictly increasing, and timestamps and values must be finite.
         """
         if len(timestamps) != len(values):
             raise ValueError("timestamps and values must have identical lengths")
