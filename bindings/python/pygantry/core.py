@@ -24,6 +24,7 @@ class GantryEngine:
     """
 
     def __init__(self, name: str = "CONTROLLER_01", scan_period_us: int = 1000):
+        self._handle = None
         self._lib = get_lib()
         self._name = name
         self._scan_period_us = scan_period_us

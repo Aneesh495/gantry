@@ -18,6 +18,7 @@ class GantryPlant:
     """
 
     def __init__(self, plant_type: Union[PlantType, str], engine: GantryEngine):
+        self._handle = None
         self._lib = get_lib()
         self._engine = engine
         type_str = plant_type.value if isinstance(plant_type, PlantType) else str(plant_type)
