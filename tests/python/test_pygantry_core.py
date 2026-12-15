@@ -2,14 +2,16 @@
 Unit tests for GantryEngine core I/O, process image table, and cyclic executive.
 """
 
+import gc
 import unittest
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 # Add bindings/python to sys.path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "bindings" / "python"))
 
-from pygantry import GantryEngine, GantryEngineError
+from pygantry import GantryEngine, GantryEngineError, GantryPlant, PlantType
 
 
 class TestGantryCore(unittest.TestCase):
@@ -21,6 +23,25 @@ class TestGantryCore(unittest.TestCase):
             self.assertIsNotNone(eng.handle)
         # Should be closed after exit
         self.assertIsNone(eng._handle)
+
+    def test_native_loader_error_does_not_raise_during_finalization(self):
+        def missing_library():
+            raise FileNotFoundError("test: missing native Gantry library")
+
+        with GantryEngine("LOADER_TEST", 1000) as engine:
+            constructors = (
+                ("core", GantryEngine),
+                ("plant_sim", lambda: GantryPlant(PlantType.CRANE, engine)),
+            )
+            for module, construct in constructors:
+                with self.subTest(module=module):
+                    errors = []
+                    with patch(f"pygantry.{module}.get_lib", side_effect=missing_library), \
+                            patch.object(sys, "unraisablehook", lambda error: errors.append(str(error.exc_value))):
+                        with self.assertRaisesRegex(FileNotFoundError, "missing native Gantry library"):
+                            construct()
+                        gc.collect()
+                    self.assertEqual(errors, [])
 
     def test_digital_io(self):
         with GantryEngine("IO_TEST", 1000) as eng:
