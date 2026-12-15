@@ -36,6 +36,23 @@ class TestPlantSimulations(unittest.TestCase):
                 self.assertGreater(eng["CRANE_HOIST_POS"], 15.0)
                 self.assertNotEqual(eng["CRANE_SWAY_ANGLE"], 0.0)
 
+    def test_run_stops_at_requested_duration(self):
+        def simulate(use_run):
+            with GantryEngine("TEST_PLC", 1000) as eng:
+                with GantryPlant(PlantType.CRANE, eng) as crane:
+                    eng["CRANE_HOIST_VEL_CMD"] = 0.5
+                    if use_run:
+                        sample_times = []
+                        crane.run(0.1875, 0.125, lambda t, _: sample_times.append(t))
+                        self.assertEqual(sample_times, [0.0, 0.125])
+                    else:
+                        for step in (0.125, 0.0625):
+                            crane.step(step)
+                            eng.step_cycle()
+                    return eng["CRANE_HOIST_POS"]
+
+        self.assertAlmostEqual(simulate(True), simulate(False))
+
     def test_pressure_vessel_reactor(self):
         with GantryEngine("REACTOR_PLC", 1000) as eng:
             with GantryPlant(PlantType.REACTOR, eng) as reactor:
