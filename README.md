@@ -198,6 +198,8 @@ The `gantry` executable provides porcelain commands for operation and diagnostic
 
 ## Python SDK (`pygantry`)
 
+For a wheel installed outside the checkout, see [pairing the SDK with its native library](bindings/python/README.md).
+
 The `pygantry` package provides a clean, pythonic interface for data scientists, test automation, and supervisory systems:
 
 ```python
