@@ -20,7 +20,7 @@ SHARED_FLAGS := -shared
 TEST_RPATH := $$ORIGIN
 endif
 
-.PHONY: all lib cli test test-eiffel test-c test-python bench clean help
+.PHONY: all lib cli test test-eiffel test-c test-python test-python-installed bench clean help
 
 all: lib cli
 
@@ -65,6 +65,9 @@ test-c: lib build
 
 test-python: lib
 	$(PYTHON) -m unittest discover -s tests/python -v
+
+test-python-installed: lib
+	$(PYTHON) scripts/test-installed-sdk.py $(GANTRY_LIB)
 
 bench:
 	$(EC) -batch -config gantry.ecf -target gantry_bench -c_compile

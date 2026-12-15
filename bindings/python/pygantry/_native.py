@@ -24,6 +24,13 @@ class GantryCycleStats(ctypes.Structure):
 
 
 def _find_library() -> Path:
+    configured = os.environ.get("GANTRY_LIBRARY")
+    if configured is not None:
+        path = Path(configured).expanduser()
+        if not path.is_absolute() or not path.is_file():
+            raise FileNotFoundError("GANTRY_LIBRARY does not name a file at an absolute path.")
+        return path.resolve()
+
     lib_names = ["libgantry.dylib", "libgantry.so", "gantry.dll"]
     current_dir = Path(__file__).resolve().parent
 
