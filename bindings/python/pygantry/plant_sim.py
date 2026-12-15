@@ -51,13 +51,16 @@ class GantryPlant:
         dt_sec: float = 0.05,
         step_callback: Optional[Callable[[float, GantryEngine], None]] = None,
     ) -> None:
-        """Runs the simulation loop for a set duration, stepping both plant and cyclic engine."""
+        """Advance plant and engine, shortening the final step to fit the duration."""
         t = 0.0
         while t < duration_sec:
-            self.step(dt_sec)
+            remaining = duration_sec - t
+            self.step(min(dt_sec, remaining))
             self._engine.step_cycle()
             if step_callback:
                 step_callback(t, self._engine)
+            if remaining <= dt_sec:
+                break
             t += dt_sec
 
     def close(self) -> None:
