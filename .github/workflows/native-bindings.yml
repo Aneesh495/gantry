@@ -21,3 +21,5 @@ jobs:
         with:
           python-version: '3.12'
       - run: make -j2 test-c test-python
+      - run: python -m pip install setuptools wheel
+      - run: make test-python-installed
