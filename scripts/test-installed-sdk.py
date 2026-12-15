@@ -31,8 +31,8 @@ from pathlib import Path
 import pygantry
 from pygantry._native import get_lib
 
-assert Path(pygantry.__file__).is_relative_to(os.environ["PYTHONPATH"])
-assert Path(get_lib()._name) == Path(os.environ["GANTRY_LIBRARY"])
+assert Path(pygantry.__file__).resolve().is_relative_to(Path(os.environ["PYTHONPATH"]).resolve())
+assert Path(get_lib()._name).resolve() == Path(os.environ["GANTRY_LIBRARY"]).resolve()
 """
     subprocess.run([sys.executable, "-c", probe], cwd=stage, env=env, check=True)
     env["GANTRY_LIBRARY"] = str(native / "missing-library")
