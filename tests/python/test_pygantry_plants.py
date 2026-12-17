@@ -53,6 +53,28 @@ class TestPlantSimulations(unittest.TestCase):
 
         self.assertAlmostEqual(simulate(True), simulate(False))
 
+    def test_run_rejects_invalid_time_bounds_before_advancing(self):
+        self.calls = []
+        def callback(t, engine):
+            self.calls.append(t)
+            self.fail("invalid bounds must not advance the simulation")
+
+        with GantryEngine("TEST_PLC", 1000) as eng:
+            with GantryPlant(PlantType.CRANE, eng) as crane:
+                for duration, step, field in (
+                    (-1.0, 0.05, "duration_sec"),
+                    (float("nan"), 0.05, "duration_sec"),
+                    (float("inf"), 0.05, "duration_sec"),
+                    (1.0, 0.0, "dt_sec"),
+                    (1.0, float("inf"), "dt_sec"),
+                    (0.0, float("nan"), "dt_sec"),
+                ):
+                    with self.subTest(duration=duration, step=step):
+                        with self.assertRaisesRegex(ValueError, field):
+                            crane.run(duration, step, callback)
+                crane.run(0.0, 0.05, callback)
+        self.assertEqual(self.calls, [])
+
     def test_pressure_vessel_reactor(self):
         with GantryEngine("REACTOR_PLC", 1000) as eng:
             with GantryPlant(PlantType.REACTOR, eng) as reactor:
