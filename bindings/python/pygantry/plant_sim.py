@@ -5,6 +5,7 @@ Cyber-Physical Simulation Plant Binding
 Copyright (C) 2026 Aneesh Krishna. All rights reserved.
 """
 
+import math
 from typing import Any, Callable, Optional, Union
 from ._native import get_lib
 from .core import GantryEngine, GantryEngineError
@@ -53,6 +54,10 @@ class GantryPlant:
         step_callback: Optional[Callable[[float, GantryEngine], None]] = None,
     ) -> None:
         """Advance plant and engine, shortening the final step to fit the duration."""
+        if not math.isfinite(duration_sec) or duration_sec < 0.0:
+            raise ValueError("duration_sec must be finite and nonnegative")
+        if not math.isfinite(dt_sec) or dt_sec <= 0.0:
+            raise ValueError("dt_sec must be finite and positive")
         t = 0.0
         while t < duration_sec:
             remaining = duration_sec - t
