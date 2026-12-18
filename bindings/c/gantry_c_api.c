@@ -388,11 +388,10 @@ int gantry_sdt_compress(
         double s_upper = (values[i] + compression_deviation - pivot_v) / dt;
         double s_lower = (values[i] - compression_deviation - pivot_v) / dt;
 
-        if (s_upper < slope_max) slope_max = s_upper;
-        if (s_lower > slope_min) slope_min = s_lower;
-
-        if (slope_min > slope_max) {
-            /* Door closed: retain previous point i-1 as archive point */
+        double endpoint_slope = (values[i] - pivot_v) / dt;
+        if (endpoint_slope < slope_min || endpoint_slope > slope_max) {
+            /* A feasible slope is not enough: the actual endpoint must fit it.
+               The previous endpoint was checked before narrowing the bounds. */
             out_timestamps[out_idx] = timestamps[i - 1];
             out_values[out_idx] = values[i - 1];
             out_idx++;
@@ -403,6 +402,9 @@ int gantry_sdt_compress(
             double dt_new = timestamps[i] - pivot_t;
             slope_max = (values[i] + compression_deviation - pivot_v) / dt_new;
             slope_min = (values[i] - compression_deviation - pivot_v) / dt_new;
+        } else {
+            if (s_upper < slope_max) slope_max = s_upper;
+            if (s_lower > slope_min) slope_min = s_lower;
         }
     }
 
